@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "PBT suite on contracts TypeScript save",
+      "trigger": "PostFileSave",
+      "description": "When the agent saves a TypeScript file under packages/contracts, run the property-based test suite.",
+      "matcher": "packages/contracts/.*\\.tsx?$",
+      "action": {
+        "type": "command",
+        "command": "pnpm --filter @inquest/engine exec vitest run test/pbt.test.ts test/mutation.test.ts",
+        "timeout": 120
+      }
+    }
+  ]
+}

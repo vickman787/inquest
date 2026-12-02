@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Workspace typecheck after each turn",
+      "trigger": "Stop",
+      "description": "When the agent finishes responding to a turn, run the workspace-wide typecheck.",
+      "action": {
+        "type": "command",
+        "command": "pnpm -r typecheck",
+        "timeout": 120
+      }
+    }
+  ]
+}

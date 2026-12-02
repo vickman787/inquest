@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Append build log on spec task completion",
+      "trigger": "PostTaskExec",
+      "description": "When a spec task finishes executing, ask the agent to append a timestamped entry to docs/build-log.md.",
+      "action": {
+        "type": "agent",
+        "prompt": "Append one line to docs/build-log.md with the current timestamp, the spec task id that just completed, and the files it touched."
+      }
+    }
+  ]
+}

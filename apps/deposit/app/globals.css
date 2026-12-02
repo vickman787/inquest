@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@source "../../../../packages/ui/src";
+
+:root {
+  --void: #08090a;
+  --cell: #101214;
+  --cell2: #15181a;
+  --bone: #ede7da;
+  --ash: #8c8779;
+  --rule: #2a2c2b;
+  --seal: #c7a03a;
+  --crimson: #b32b2b;
+  --mono: var(--font-plex-mono), monospace;
+  --serif: var(--font-instrument-serif), serif;
+  --sans: var(--font-inter), system-ui, sans-serif;
+}
+
+@theme inline {
+  --color-void: var(--void);
+  --color-cell: var(--cell);
+  --color-cell2: var(--cell2);
+  --color-bone: var(--bone);
+  --color-ash: var(--ash);
+  --color-rule: var(--rule);
+  --color-seal: var(--seal);
+  --color-crimson: var(--crimson);
+  --font-mono: var(--mono);
+  --font-serif: var(--serif);
+  --font-sans: var(--sans);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--void);
+  color: var(--bone);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  background-image: radial-gradient(
+    120% 90% at 50% 0%,
+    #0d0f10 0%,
+    #08090a 60%,
+    #050606 100%
+  );
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(
+    120% 100% at 50% 45%,
+    transparent 45%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>");
+}
+
+:focus-visible {
+  outline: 2px solid var(--seal);
+  outline-offset: 3px;
+}
+
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: rotate(-2deg) scale(1.4);
+  }
+  70% {
+    opacity: 1;
+    transform: rotate(-2deg) scale(1);
+  }
+  85% {
+    transform: rotate(-2deg) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-2deg) scale(1);
+  }
+}
+
+.seal-stamp {
+  animation: stamp 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,29 @@
+name: inquest
+services:
+  app:
+    image: inquest:prepared
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:3417:3417"
+    networks:
+      private:
+        aliases:
+          - inquest-app
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    cpus: 1.0
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+networks:
+  private:
+    name: inquest_private

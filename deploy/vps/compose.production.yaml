@@ -1,0 +1,85 @@
+name: inquest
+services:
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    env_file:
+      - /opt/inquest/private/runtime.env
+    volumes:
+      - /opt/inquest/data/pg:/var/lib/postgresql/data
+    networks:
+      - private
+  deposit-app:
+    image: inquest-deposit:prepared
+    restart: unless-stopped
+    init: true
+    env_file:
+      - /opt/inquest/private/runtime.env
+    depends_on:
+      - db
+    networks:
+      private:
+        aliases:
+          - deposit-app
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 384m
+    cpus: 0.6
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+  panel-app:
+    image: inquest-panel:prepared
+    restart: unless-stopped
+    init: true
+    env_file:
+      - /opt/inquest/private/runtime.env
+    depends_on:
+      - db
+    ports:
+      - "8080:3000"
+    networks:
+      private:
+        aliases:
+          - panel-app
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 384m
+    cpus: 0.6
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "0.0.0.0:80:80"
+      - "0.0.0.0:443:443"
+    volumes:
+      - /opt/inquest/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - /opt/inquest/caddy/data:/data
+      - /opt/inquest/caddy/config:/config
+    networks:
+      - private
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+networks:
+  private:
+    name: inquest_private

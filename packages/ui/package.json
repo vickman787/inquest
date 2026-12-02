@@ -1,0 +1,22 @@
+{
+  "name": "@inquest/ui",
+  "private": true,
+  "exports": { ".": "./src/index.ts" },
+  "types": "./src/index.ts",
+  "main": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@inquest/contracts": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "next": "^15.5.29",
+    "typescript": "^5.9.0"
+  }
+}

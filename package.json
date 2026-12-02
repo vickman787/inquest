@@ -1,0 +1,10 @@
+{
+  "name": "inquest",
+  "private": true,
+  "packageManager": "pnpm@12.18.0",
+  "scripts": {
+    "dev:deposit": "pnpm --filter @inquest/deposit dev",
+    "build:deposit": "pnpm --filter @inquest/deposit build",
+    "typecheck": "pnpm -r typecheck"
+  }
+}

@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inquest — Tribunal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#08090A; --cell:#101214; --cell2:#15181A;
+  --bone:#EDE7DA; --ash:#8C8779; --rule:#2A2C2B;
+  --seal:#C7A03A; --crimson:#B32B2B;
+  --mono:"IBM Plex Mono",monospace;
+  --serif:"Instrument Serif",serif;
+  --sans:"Inter",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--void);color:var(--bone);font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(120% 90% at 50% 0%,#0D0F10 0%,#08090A 60%,#050606 100%);
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(120% 100% at 50% 45%,transparent 45%,rgba(0,0,0,.55) 100%);
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.03;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>");
+}
+.shell{position:relative;z-index:2;min-height:100%;display:flex;flex-direction:column}
+nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px 40px;border-bottom:1px solid var(--rule);
+}
+.brand{font-family:var(--serif);font-size:26px;letter-spacing:.18em}
+.navlinks{display:flex;gap:26px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--ash)}
+.navlinks button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;padding:6px 0}
+.navlinks button:hover,.navlinks button.on{color:var(--bone)}
+.main{flex:1;padding:52px 40px 80px;max-width:1240px;width:100%;margin:0 auto}
+.view{display:none}
+.view.on{display:block}
+h1{font-family:var(--serif);font-weight:400;font-size:56px;line-height:1;letter-spacing:-.01em;margin-bottom:10px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--ash);text-transform:uppercase;margin-bottom:18px}
+.lede{color:var(--ash);font-size:15px;line-height:1.8;max-width:56ch;margin-bottom:34px}
+.btn{
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  background:none;border:1px solid var(--rule);color:var(--bone);padding:14px 22px;cursor:pointer;
+  transition:border-color .18s,color .18s,background .18s;
+}
+.btn:hover{border-color:var(--seal);color:var(--seal)}
+.btn.primary{background:var(--seal);border-color:var(--seal);color:#0B0B0C;font-weight:500}
+.btn.primary:hover{background:#D8B24C;color:#0B0B0C}
+.btn.ghost{border-color:transparent;color:var(--ash)}
+.btn.ghost:hover{color:var(--bone)}
+.cases{border:1px solid var(--rule)}
+.case{
+  display:grid;grid-template-columns:1fr auto;gap:8px 24px;align-items:center;
+  padding:22px 24px;border-bottom:1px solid var(--rule);cursor:pointer;transition:background .18s;
+}
+.case:last-child{border-bottom:none}
+.case:hover{background:var(--cell)}
+.case .id{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--bone)}
+.case .id span{color:var(--ash)}
+.case .who{font-size:13px;color:var(--ash);grid-column:1}
+.chip{
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  border:1px solid var(--rule);padding:6px 10px;color:var(--ash);white-space:nowrap;
+}
+.chip.delib{color:var(--seal);border-color:rgba(199,160,58,.45)}
+.chip.sealed{color:var(--bone)}
+.chip.hung{color:var(--crimson);border-color:rgba(179,43,43,.5)}
+.dockethead{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:28px;flex-wrap:wrap}
+.count{font-family:var(--mono);font-size:12px;color:var(--ash);letter-spacing:.1em}
+.stepper{display:flex;gap:0;margin-bottom:40px;border:1px solid var(--rule)}
+.step{
+  flex:1;padding:16px 18px;border-right:1px solid var(--rule);
+  font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ash);
+}
+.step:last-child{border-right:none}
+.step.done{color:var(--bone)}
+.step.on{color:var(--seal);box-shadow:inset 0 -2px 0 var(--seal)}
+.formgrid{display:grid;grid-template-columns:1fr 320px;gap:40px;align-items:start}
+.field{margin-bottom:26px}
+.field label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ash);margin-bottom:10px}
+.field input,.field textarea,.field select{
+  width:100%;background:var(--cell);border:1px solid var(--rule);color:var(--bone);
+  font-family:var(--sans);font-size:15px;padding:14px 16px;transition:border-color .18s;
+}
+.field textarea{min-height:104px;resize:vertical;line-height:1.7}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--seal)}
+.radio{display:flex;gap:10px;flex-wrap:wrap}
+.radio option,.radio .opt{
+  border:1px solid var(--rule);padding:12px 16px;font-size:14px;color:var(--ash);cursor:pointer;
+}
+.radio .opt.on{border-color:var(--seal);color:var(--bone)}
+.drop{
+  border:1px dashed var(--rule);padding:34px;text-align:center;color:var(--ash);
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;
+}
+.drop:hover{border-color:var(--seal);color:var(--bone)}
+.rail{border:1px solid var(--rule);padding:24px}
+.rail h3{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ash);margin-bottom:18px}
+.rail ol{list-style:none;counter-reset:p}
+.rail li{counter-increment:p;padding:12px 0;border-bottom:1px solid var(--rule);font-size:13px;color:var(--ash);line-height:1.6}
+.rail li:last-child{border-bottom:none}
+.rail li::before{content:counter(p,decimal-leading-zero);font-family:var(--mono);font-size:10px;color:var(--seal);margin-right:10px;letter-spacing:.1em}
+.rail li b{display:block;color:var(--bone);font-weight:500;margin-bottom:3px}
+.casebar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:18px;border-bottom:1px solid var(--rule);margin-bottom:0}
+.casebar .meta{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--ash);text-transform:uppercase}
+.casebar .meta b{color:var(--bone);font-weight:500}
+.tribunal{display:grid;grid-template-columns:200px 1fr 248px;border:1px solid var(--rule);border-top:none;min-height:520px}
+.phases{padding:22px 18px;border-right:1px solid var(--rule)}
+.phases h4,.agents h4{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ash);margin-bottom:18px}
+.phase{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ash);padding:10px 0;position:relative;opacity:.55;transition:opacity .3s,color .3s;
+}
+.phase::before{content:"";position:absolute;left:-18px;top:0;bottom:0;width:1px;background:var(--rule)}
+.phase.done{opacity:1;color:var(--bone)}
+.phase.done::before{background:var(--seal)}
+.phase.on{opacity:1;color:var(--seal)}
+.phase.on::before{background:var(--seal);box-shadow:0 0 12px rgba(199,160,58,.6)}
+.clerk{margin-top:30px;padding-top:18px;border-top:1px solid var(--rule)}
+.clerk .status{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ash);line-height:1.8}
+.clerk .btn{width:100%;margin-top:14px;display:none}
+.clerk.ready .btn{display:block}
+.transcript{padding:22px 26px;overflow-y:auto;max-height:560px;scroll-behavior:smooth}
+.turn{margin-bottom:20px;animation:rise .24s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.turn .role{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ash);margin-bottom:6px}
+.turn.speaking .role{color:var(--bone)}
+.turn p{font-size:15px;line-height:1.75;color:var(--bone)}
+.turn.sys p{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--ash);text-transform:uppercase}
+.ev{
+  font-family:var(--mono);font-size:11px;color:var(--seal);border-bottom:1px dotted rgba(199,160,58,.5);
+  position:relative;cursor:help;margin-left:4px;
+}
+.ev::after{
+  content:attr(data-e);position:absolute;left:50%;bottom:150%;transform:translateX(-50%);
+  background:var(--cell2);border:1px solid var(--rule);color:var(--bone);
+  font-family:var(--mono);font-size:10px;letter-spacing:.06em;padding:8px 10px;white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .15s;z-index:5;
+}
+.ev:hover::after{opacity:1}
+.agents{padding:22px 18px;border-left:1px solid var(--rule)}
+.agent{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--rule);font-size:13px}
+.agent:last-of-type{border-bottom:none}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--rule);flex:none}
+.agent.active .dot{background:var(--seal);box-shadow:0 0 10px rgba(199,160,58,.8)}
+.agent .st{margin-left:auto;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ash)}
+.agent.active .st{color:var(--seal)}
+.turns{margin-top:18px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--ash);text-transform:uppercase}
+.verdictwrap{border:1px solid var(--rule);background:var(--cell);padding:56px 48px;position:relative;overflow:hidden}
+.seal{
+  font-family:var(--serif);font-size:30px;letter-spacing:.3em;color:var(--crimson);
+  border:2px solid var(--crimson);display:inline-block;padding:16px 30px 14px;
+  transform:rotate(-2deg);animation:stamp .5s cubic-bezier(.2,1.5,.4,1) both;
+}
+@keyframes stamp{0%{opacity:0;transform:rotate(-2deg) scale(1.5)}100%{opacity:1;transform:rotate(-2deg) scale(1)}}
+.ruling{font-family:var(--serif);font-size:44px;margin:26px 0 8px;line-height:1.05}
+.majority{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--ash);text-transform:uppercase}
+.findings{margin-top:38px}
+.findings h4{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ash);margin-bottom:16px}
+.finding{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--rule);font-size:14.5px;line-height:1.7}
+.finding .n{font-family:var(--mono);font-size:11px;color:var(--seal);padding-top:3px}
+.dissent{margin-top:30px;border-left:2px solid var(--crimson);padding-left:18px;color:var(--ash);font-size:13.5px;line-height:1.8}
+.dissent b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--crimson);margin-bottom:8px}
+.signrow{display:flex;gap:14px;align-items:flex-end;margin-top:44px;flex-wrap:wrap}
+.signrow .field{margin:0;flex:1;min-width:240px}
+.signed{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--seal);text-transform:uppercase;margin-top:18px;display:none}
+.proto{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);margin:30px 0}
+.proto div{background:var(--cell);padding:24px 20px}
+.proto .n{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--seal);margin-bottom:10px}
+.proto h4{font-family:var(--serif);font-size:22px;font-weight:400;margin-bottom:8px}
+.proto p{font-size:12.5px;color:var(--ash);line-height:1.7}
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ash);padding:12px 0;border-bottom:1px solid var(--rule)}
+.table td{padding:16px 0;border-bottom:1px solid var(--rule);color:var(--ash)}
+.table td:first-child{color:var(--bone)}
+@media(max-width:980px){
+  .formgrid{grid-template-columns:1fr}
+  .tribunal{grid-template-columns:1fr}
+  .phases,.agents{border:none;border-bottom:1px solid var(--rule);display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+  .phases .clerk{width:100%;margin:0;border:none;padding:0}
+  .agents h4{width:100%;margin:0}
+  .transcript{max-height:none}
+  h1{font-size:42px}
+  .proto{grid-template-columns:1fr 1fr}
+  .main{padding:32px 20px 60px}
+  nav{padding:18px 20px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav>
+    <div class="brand">INQUEST</div>
+    <div class="navlinks">
+      <button data-go="docket" class="on">Docket</button>
+      <button data-go="protocol">Protocol</button>
+      <button data-go="case">Tribunal</button>
+    </div>
+  </nav>
+
+  <div class="main">
+
+    <section id="view-docket" class="view on">
+      <div class="dockethead">
+        <div>
+          <div class="kicker">The Docket</div>
+          <h1>Cases awaiting judgment</h1>
+          <p class="lede">Four agents argue. A jury decides. A person seals it. Nothing in this record can be changed afterwards.</p>
+        </div>
+        <button class="btn primary" data-go="file">File a case</button>
+      </div>
+      <div class="count">14 cases · 3 awaiting signature</div>
+      <div class="cases" style="margin-top:18px">
+        <div class="case" data-go="case">
+          <div class="id">FL-0007 <span>· Deposit · Room 4B</span></div>
+          <div class="chip delib">Deliberating</div>
+          <div class="who">Claimant A. Okafor · Respondent M. Reyes</div>
+        </div>
+        <div class="case" data-go="verdict">
+          <div class="id">FL-0006 <span>· Deposit · Studio 2</span></div>
+          <div class="chip sealed">Sealed · Refund</div>
+          <div class="who">Claimant J. Adeyemi · Respondent L. Park</div>
+        </div>
+        <div class="case" data-go="case">
+          <div class="id">FL-0005 <span>· Deposit · Unit 11</span></div>
+          <div class="chip hung">Hung jury</div>
+          <div class="who">Claimant R. Silva · Respondent T. Bello</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-file" class="view">
+      <div class="kicker">New case</div>
+      <h1>File a case</h1>
+      <p class="lede">State the claim once. The tribunal will examine it from every side.</p>
+      <div class="stepper">
+        <div class="step done">01 Case type</div>
+        <div class="step on">02 Parties</div>
+        <div class="step">03 Claims</div>
+        <div class="step">04 Review</div>
+      </div>
+      <div class="formgrid">
+        <div>
+          <div class="field">
+            <label>Case type</label>
+            <div class="radio">
+              <div class="opt on">Deposit dispute</div>
+              <div class="opt">Panel decision</div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Claimant</label>
+            <input value="A. Okafor">
+          </div>
+          <div class="field">
+            <label>Respondent</label>
+            <input value="M. Reyes">
+          </div>
+          <div class="field">
+            <label>What was promised</label>
+            <textarea>The unit was let with a working oven and no pre-existing damage.</textarea>
+          </div>
+          <div class="field">
+            <label>What actually happened</label>
+            <textarea>The oven failed in week two and the deposit was withheld in full at handover.</textarea>
+          </div>
+          <div class="field">
+            <label>Evidence</label>
+            <div class="drop">Drop files · 3 of 8 attached</div>
+          </div>
+          <button class="btn primary" data-go="case">Continue to tribunal</button>
+        </div>
+        <aside class="rail">
+          <h3>What happens next</h3>
+          <ol>
+            <li><b>Opening</b>Both parties state their case in one turn each.</li>
+            <li><b>Evidence</b>Each claim must cite an attached exhibit.</li>
+            <li><b>Examination</b>Agents cross-examine contradictory claims.</li>
+            <li><b>Deliberation</b>The jury weighs findings in private.</li>
+            <li><b>Verdict</b>You review and sign. Only then is it sealed.</li>
+          </ol>
+        </aside>
+      </div>
+    </section>
+
+    <section id="view-case" class="view">
+      <div class="casebar">
+        <div class="meta">FL-0007 · Deposit · Room 4B</div>
+        <div class="meta" id="phaseLabel"><b>Opening</b></div>
+      </div>
+      <div class="tribunal">
+        <div class="phases">
+          <h4>Phases</h4>
+          <div class="phase on" id="p0">Opening</div>
+          <div class="phase" id="p1">Evidence</div>
+          <div class="phase" id="p2">Examination</div>
+          <div class="phase" id="p3">Deliberation</div>
+          <div class="phase" id="p4">Verdict</div>
+          <div class="clerk" id="clerk">
+            <div class="status" id="clerkStatus">Awaiting signature</div>
+            <button class="btn primary" data-go="verdict">Review verdict</button>
+          </div>
+        </div>
+        <div class="transcript" id="transcript" aria-live="polite" role="log"></div>
+        <div class="agents">
+          <h4>Agents</h4>
+          <div class="agent" id="ag-claimant"><span class="dot"></span>Claimant<span class="st">Idle</span></div>
+          <div class="agent" id="ag-respondent"><span class="dot"></span>Respondent<span class="st">Idle</span></div>
+          <div class="agent" id="ag-jury"><span class="dot"></span>Jury<span class="st">Idle</span></div>
+          <div class="agent" id="ag-clerk"><span class="dot"></span>Clerk<span class="st">Idle</span></div>
+          <div class="turns"><span id="turnCount">0</span> turns · <span id="elapsed">00:00</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-verdict" class="view">
+      <div class="kicker">FL-0007 · Sealed pending signature</div>
+      <div class="verdictwrap">
+        <div class="seal">SEALED</div>
+        <div class="ruling">Refund</div>
+        <div class="majority">3–1 · Deposit returned in full</div>
+        <div class="findings">
+          <h4>Findings</h4>
+          <div class="finding"><div class="n">01</div><div>The lease lists a working oven as a condition of the tenancy.<span class="ev" data-e="E1 · lease.pdf · p.4 · sha 8c2f…">[E1]</span></div></div>
+          <div class="finding"><div class="n">02</div><div>The move-in photograph shows the unit before any reported damage.<span class="ev" data-e="E3 · move-in.jpg · 14 Feb · sha 4f2a…">[E3]</span></div></div>
+          <div class="finding"><div class="n">03</div><div>The replacement invoice postdates the lease and does not establish fault.<span class="ev" data-e="E7 · invoice.pdf · 12 Mar · sha b71c…">[E7]</span></div></div>
+        </div>
+        <div class="dissent">
+          <b>Dissent — Juror 2</b>
+          The invoice date alone does not show who caused the failure. I would have ordered a partial refund pending inspection.
+        </div>
+        <div class="signrow">
+          <div class="field">
+            <label>Signed by</label>
+            <input id="signInput" placeholder="Type your full name">
+          </div>
+          <button class="btn primary" id="signBtn">Sign &amp; seal</button>
+        </div>
+        <div class="signed" id="signed">Sealed · record hash 0x9c41…e2 · this record can no longer be changed</div>
+      </div>
+    </section>
+
+    <section id="view-protocol" class="view">
+      <div class="kicker">Skeleton Crew</div>
+      <h1>One engine, two courts</h1>
+      <p class="lede">Inquest is a protocol, not an app. The same four moving parts produce a deposit tribunal and a hiring panel. Nothing in the engine knows what a lease or a CV is.</p>
+      <div class="proto">
+        <div><div class="n">01</div><h4>Roles</h4><p>Advocate, challenger, jury, clerk. Each an independent agent with its own context.</p></div>
+        <div><div class="n">02</div><h4>Rounds</h4><p>Opening, evidence, examination, deliberation. Every claim must cite an exhibit.</p></div>
+        <div><div class="n">03</div><h4>Verdict</h4><p>Majority with dissent recorded. A hung jury escalates instead of guessing.</p></div>
+        <div><div class="n">04</div><h4>Signature</h4><p>A human seals it. Sealed records are immutable and exportable.</p></div>
+      </div>
+      <table class="table">
+        <thead><tr><th>Primitive</th><th>Inquest Deposit</th><th>Inquest Panel</th></tr></thead>
+        <tbody>
+          <tr><td>Roles</td><td>Claimant · Respondent · Jury · Clerk</td><td>Advocate · Challenger · Committee · Chair</td></tr>
+          <tr><td>Exhibits</td><td>Lease, photographs, invoices</td><td>CV, work sample, interview notes</td></tr>
+          <tr><td>Outcomes</td><td>Refund · Partial · Forfeit</td><td>Hire · Hold · Reject</td></tr>
+          <tr><td>Signature</td><td>Property manager</td><td>Hiring chair</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+  </div>
+</div>
+
+<script>
+const views = ["docket","file","case","verdict","protocol"];
+const navBtns = document.querySelectorAll("[data-go]");
+
+function go(name){
+  views.forEach(v=>document.getElementById("view-"+v).classList.remove("on"));
+  document.getElementById("view-"+name).classList.add("on");
+  document.querySelectorAll(".navlinks button").forEach(b=>b.classList.toggle("on", b.dataset.go===name));
+  window.scrollTo(0,0);
+  if(name==="case" && !run.started) startRun();
+}
+navBtns.forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();go(b.dataset.go)}));
+
+const script = [
+  {role:"Claimant", agent:"claimant", phase:0, text:"The lease lists a working oven and no pre-existing damage.", ev:null},
+  {role:"Respondent", agent:"respondent", phase:0, text:"The oven was replaced on 12 March. The invoice is attached.", ev:"E7 · invoice.pdf · 12 Mar · sha b71c…"},
+  {role:"Claimant", agent:"claimant", phase:1, text:"The move-in photograph was taken before any reported fault.", ev:"E3 · move-in.jpg · 14 Feb · sha 4f2a…"},
+  {role:"Respondent", agent:"respondent", phase:1, text:"The photograph does not show the oven interior.", ev:"E3 · move-in.jpg · 14 Feb · sha 4f2a…"},
+  {role:"Jury", agent:"jury", phase:2, text:"Exhibit E7 postdates the tenancy start. Fault cannot be attributed from date alone."},
+  {role:"Claimant", agent:"claimant", phase:2, text:"The tenancy required a working oven at handover. That condition is explicit.", ev:"E1 · lease.pdf · p.4 · sha 8c2f…"},
+  {role:"Jury", agent:"jury", phase:3, text:"Three of four findings rest on exhibits that predate the dispute."},
+  {role:"Clerk", agent:"clerk", phase:3, text:"Majority reached: 3–1. Dissent recorded from Juror 2."},
+  {role:"Clerk", agent:"clerk", phase:4, text:"Verdict prepared. Awaiting human signature to seal."}
+];
+
+const run = {started:false, i:0, turns:0, t0:null};
+
+function setAgent(active){
+  ["claimant","respondent","jury","clerk"].forEach(a=>{
+    const el = document.getElementById("ag-"+a);
+    el.classList.toggle("active", a===active);
+    el.querySelector(".st").textContent = a===active ? "Speaking" : "Idle";
+  });
+}
+
+function setPhase(p){
+  const names = ["Opening","Evidence","Examination","Deliberation","Verdict"];
+  for(let i=0;i<5;i++){
+    const el = document.getElementById("p"+i);
+    el.classList.remove("on","done");
+    if(i<p) el.classList.add("done");
+    if(i===p) el.classList.add("on");
+  }
+  document.getElementById("phaseLabel").innerHTML = "<b>"+names[p]+"</b>";
+}
+
+function addTurn(turn){
+  const box = document.getElementById("transcript");
+  const el = document.createElement("div");
+  el.className = "turn" + (turn.role==="Clerk"||turn.role==="Jury" ? " speaking" : "");
+  const ev = turn.ev ? ' <span class="ev" data-e="'+turn.ev+'">['+turn.ev.split(" ")[0]+']</span>' : "";
+  el.innerHTML = '<div class="role">'+turn.role+'</div><p></p>';
+  box.appendChild(el);
+  const p = el.querySelector("p");
+  const text = turn.text;
+  let j = 0;
+  const speed = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 12;
+  if(speed===0){ p.textContent = text; p.insertAdjacentHTML("beforeend", ev); return 0; }
+  return new Promise(res=>{
+    const timer = setInterval(()=>{
+      j += 2;
+      p.textContent = text.slice(0, j);
+      if(j >= text.length){
+        clearInterval(timer);
+        p.textContent = text;
+        p.insertAdjacentHTML("beforeend", ev);
+        res();
+      }
+    }, speed);
+  });
+}
+
+function elapsed(){
+  const s = Math.floor((Date.now()-run.t0)/1000);
+  document.getElementById("elapsed").textContent = String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+}
+
+async function startRun(){
+  run.started = true;
+  run.t0 = Date.now();
+  setInterval(elapsed, 500);
+  setPhase(0);
+  for(const turn of script){
+    setPhase(turn.phase);
+    setAgent(turn.agent);
+    await addTurn(turn);
+    run.turns++;
+    document.getElementById("turnCount").textContent = run.turns;
+    const box = document.getElementById("transcript");
+    box.scrollTop = box.scrollHeight;
+    await new Promise(r=>setTimeout(r, 420));
+  }
+  setAgent(null);
+  document.getElementById("clerk").classList.add("ready");
+  document.getElementById("clerkStatus").textContent = "Verdict ready";
+}
+
+document.getElementById("signBtn").addEventListener("click",()=>{
+  const v = document.getElementById("signInput").value.trim();
+  if(!v){
+    document.getElementById("signInput").style.borderColor = "var(--crimson)";
+    return;
+  }
+  document.getElementById("signed").style.display = "block";
+  document.getElementById("signBtn").disabled = true;
+  document.getElementById("signBtn").textContent = "Sealed";
+  document.getElementById("signBtn").style.background = "transparent";
+  document.getElementById("signBtn").style.color = "var(--ash)";
+  document.getElementById("signBtn").style.borderColor = "var(--rule)";
+});
+</script>
+</body>
+</html>

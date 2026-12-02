@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_USER: inquest
+      POSTGRES_PASSWORD: inquest
+      POSTGRES_DB: inquest
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - inquest_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inquest -d inquest"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+volumes:
+  inquest_pgdata:
